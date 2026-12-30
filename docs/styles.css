@@ -1,0 +1,68 @@
+/* Colors and type follow the Terrain style guide in the portfolio-site repo. */
+@font-face { font-family: "Familjen Grotesk"; font-weight: 400; font-display: swap; src: url("vendor/familjen-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Familjen Grotesk"; font-weight: 700; font-display: swap; src: url("vendor/familjen-grotesk-latin-700-normal.woff2") format("woff2"); }
+:root {
+  color-scheme: light;
+  --deep: #0e4a5a; --ink: #12333c; --ink-soft: #33545c; --ochre: #e2ab62; --sand: #efd595;
+  --white: #ffffff; --line: #dbe3e4; --night: #0a2a33; --radius: 4px;
+  --font: "Familjen Grotesk", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+[hidden] { display: none !important; }
+body { background: var(--white); color: var(--ink); font: 400 17px/1.5 var(--font); }
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.intro :focus-visible, .map-area :focus-visible { outline-color: var(--sand); }
+
+main { display: grid; height: 100dvh; grid-template: "intro map" auto "details map" minmax(0, 1fr) / 400px minmax(0, 1fr); }
+.intro { grid-area: intro; padding: 24px; background: var(--deep); color: var(--white); }
+.map-area { grid-area: map; position: relative; }
+.details { grid-area: details; overflow-y: auto; padding: 0 24px; }
+#map { position: absolute; inset: 0; background: var(--night); }
+
+h1 { font-size: 26px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 16px; }
+h2 { font-size: 24px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 10px; }
+.headline { margin-block: 18px 14px; min-height: 122px; }
+.headline strong { display: block; font-size: 3rem; line-height: 1; letter-spacing: -0.02em; color: var(--sand); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.small, footer { font-size: 0.875rem; }
+.small { font-variant-numeric: tabular-nums; }
+
+button { font: 700 0.9375rem/1.2 var(--font); min-height: 40px; padding: 8px 12px; border-radius: var(--radius); border: 1px solid #ffffff80; background: transparent; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button:hover:enabled { background: #ffffff1f; }
+.slider { display: block; }
+input[type="range"] { display: block; width: 100%; height: 36px; accent-color: var(--sand); cursor: pointer; }
+.ticks { display: flex; gap: 8px; margin-block: 2px 12px; }
+.ticks button { min-height: 36px; }
+
+.details section { padding-block: 24px; }
+.details section:not([hidden]) ~ section { border-top: 1px solid var(--line); }
+.details p + p, table + p { margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; }
+thead th { font-weight: 700; }
+td, th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+td { font-weight: 700; vertical-align: top; padding-left: 16px; }
+th, td { padding-block: 8px; border-bottom: 1px solid var(--line); }
+.sources { padding-left: 18px; }
+.sources li + li { margin-top: 6px; }
+footer { background: var(--sand); margin-inline: -24px; padding: 20px 24px; }
+
+#message { position: absolute; top: 12px; left: 12px; right: 60px; width: fit-content; background: var(--white); border-radius: var(--radius); padding: 8px 12px; }
+#message:empty { display: none; }
+.maplibregl-ctrl-group:not(:empty) { border-radius: var(--radius); box-shadow: none; }
+
+.legend { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; font-size: 0.875rem; margin-block: 14px 4px; }
+.legend i { height: 12px; border-radius: 2px; background: linear-gradient(90deg, #a4552b, #e2ab62 45%, #fff0c4); }
+.legend .near, .legend .dot { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.legend .near::before { content: ""; width: 12px; height: 12px; background: #2b7083; border-radius: 2px; outline: 1px solid #ffffff60; }
+.legend .dot::before { content: ""; width: 7px; height: 7px; margin: 0 2px 0 3px; background: #fff; border-radius: 50%; }
+.maplibregl-popup-content { font: 400 15px/1.4 var(--font); color: var(--ink); border-radius: var(--radius); padding: 8px 12px; box-shadow: none; }
+
+@media (max-width: 800px) {
+  main { height: auto; grid-template: "intro" auto "map" 62vh "details" auto / minmax(0, 1fr); }
+  .intro, .details { padding-inline: 20px; }
+  .headline { min-height: 0; }
+  footer { margin-inline: -20px; padding-inline: 20px; }
+}

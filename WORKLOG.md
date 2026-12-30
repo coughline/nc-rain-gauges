@@ -9,4 +9,11 @@
 - Checked against NOAA's copy: all 2,961 statewide reports that it holds match CoCoRaHS exactly. CoCoRaHS has 42 more.
 - Found that some volunteers' notes run over several lines in the download, so the scripts count only lines with a station number.
 
-Next: Eric runs both scripts and should see the same counts.
+- Eric ran both scripts on the PC and got the same counts.
+- Eric chose the official gauges for stage two: 4 airport and climate stations plus 45 cooperative stations.
+- Measured stage one. Half of North Carolina's homes are within 2.2 miles of an active gauge. 777,768 homes (14.8%) are more than 5 miles from one, and 120,772 (2.3%) more than 10.
+
+- Eric chose 2 km squares for blurring the gauges.
+- Built the stage one web map in `docs`, in the same style as the Census grid page.
+
+Next: Eric previews the map on the PC. Then stage two.

@@ -13,9 +13,17 @@ Needs [uv](https://docs.astral.sh/uv/). In PowerShell, from this folder:
 
     uv run --no-project python scripts\download_reports.py
     uv run --no-project python scripts\count_gauges.py
+    uv run scripts\measure_distance.py
+    uv run scripts\export_map.py
+    uv run --no-project python scripts\serve.py
 
-- `download_reports.py` saves North Carolina's CoCoRaHS reports for September 25-28, 2024 in `data\raw`.
+Then open http://127.0.0.1:8768 to see the map. The background map needs the internet.
+
+- `download_reports.py` saves the CoCoRaHS reports in `data\raw`: Helene for North Carolina, and November 2026 for North Carolina and its neighbors.
 - `count_gauges.py` counts the gauges that reported in the 23 mountain counties.
+- `measure_distance.py` measures how far homes are from the nearest active gauge and saves a picture in `data`. It reads the Census grid from the `move-the-disaster` folder next door.
+- `export_map.py` blurs the gauges and makes the web map's data file, `docs\data\nc.bin.gz`.
+- `serve.py` shows the web map on your own PC only.
 
 ## Rules for this project
 
@@ -26,5 +34,8 @@ Needs [uv](https://docs.astral.sh/uv/). In PowerShell, from this folder:
 ## Data and credit
 
 - Rain reports: [CoCoRaHS](https://www.cocorahs.org/), the Community Collaborative Rain, Hail and Snow Network, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Homes: U.S. Census Bureau Statistical Grid, address counts for November 2026. It counts addresses, not people.
+- Basemap: OpenStreetMap contributors, through OpenFreeMap and OpenMapTiles.
+- Map library: MapLibre GL JS (BSD-3-Clause). Font: Familjen Grotesk (SIL Open Font License).
 
 See DECISIONS.md for the choices and WORKLOG.md for what was done when.

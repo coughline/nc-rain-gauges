@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How far are North Carolina’s homes from the nearest volunteer rain gauge?">
+<title>Nobody’s measuring here</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1>Nobody’s measuring here</h1>
+    <p>CoCoRaHS volunteers read rain gauges in their own yards. This map shows how far North Carolina’s homes are from the nearest one.</p>
+    <p class="headline" role="status"><strong id="share">…</strong>
+      <span>of homes are more than <b id="limit-text">5 miles</b> from a gauge. That’s <span id="homes">…</span> homes.</span></p>
+    <label class="slider"><span>Light up homes farther than <output id="limit-label">5 miles</output></span>
+      <input type="range" id="limit" min="1" max="15" value="5" disabled></label>
+    <div class="ticks"><button type="button" disabled data-miles="2">2 miles</button><button type="button" disabled data-miles="5">5 miles</button><button type="button" disabled data-miles="10">10 miles</button></div>
+    <div class="legend">
+      <span id="legend-limit">5 miles</span><i></i><span>20 or more</span>
+      <span class="near" id="near-text">5 miles or closer</span>
+      <span class="dot">A gauge, moved to hide its address</span>
+    </div>
+  </header>
+
+  <section class="map-area" aria-label="Map">
+    <div id="map"></div>
+    <p id="message" role="status">Loading the map</p>
+  </section>
+
+  <div class="details">
+    <section>
+      <h2>How far is far?</h2>
+      <p>Half of North Carolina’s homes are within <span id="middle">…</span> miles of a gauge.</p>
+      <table>
+        <thead><tr><th scope="col">Farther than</th><th scope="col">Homes</th><th scope="col">Share</th></tr></thead>
+        <tbody id="shares"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Why it matters</h2>
+      <p>A storm can drop far more rain on one valley than on the next. Where no one has a gauge, that difference may go unrecorded.</p>
+      <p>This map shows CoCoRaHS gauges only. Airports, the National Weather Service and the state run others, so a far-off home isn’t always unmeasured. Want to help? <a href="https://www.cocorahs.org/">Join CoCoRaHS</a>.</p>
+    </section>
+
+    <section>
+      <h2>Reading the map</h2>
+      <p>Each square is 1 km wide and has at least one home. Squares without homes are left blank. Distances are straight lines from the middle of the square.</p>
+      <p>A gauge counts if it sent at least one daily rain amount in November 2026. That’s <span id="gauge-count">…</span> gauges in North Carolina. Gauges in the four neighboring states count too, since the nearest one may be across the line.</p>
+      <p>Home means a home address. Vacant and vacation homes are included.</p>
+    </section>
+
+    <section>
+      <h2>Protecting the volunteers</h2>
+      <p>These gauges are at people’s homes, so none is shown where it really is. Each was moved to the middle of a 2 km square, or to a nearby square if very few homes share its own. A typical gauge moved half a mile, and a few moved several miles.</p>
+      <p>Colors and distances on the map use the moved gauges, so read them as approximate. The statewide totals use the real spots.</p>
+    </section>
+
+    <section>
+      <h2>Sources</h2>
+      <ul class="sources">
+        <li>Rain gauges: <a href="https://www.cocorahs.org/">CoCoRaHS</a>, the Community Collaborative Rain, Hail and Snow Network, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I moved the locations and worked out the distances, so this map is my own estimate, not a CoCoRaHS product.</li>
+        <li>Homes: <a href="https://www.census.gov/geographies/grids.html">U.S. Census Bureau Statistical Grid</a>, address counts for November 2026.</li>
+        <li>Basemap: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</li>
+      </ul>
+    </section>
+
+    <footer>Personal learning project. Views are my own.</footer>
+  </div>
+</main>
+<noscript>This map needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
