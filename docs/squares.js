@@ -1,18 +1,22 @@
 // Draws every square with homes as a flat tile, straight on the graphics card.
 import { fromGrid } from "./grid.js";
+import { LAYERS, rgb } from "./base.js";
+
+// Each color starts past this many miles.
+export const STARTS = [0, 1, 2, 3, 5, 7, 10, 15];
+export const NEAR = LAYERS[0];    // squares inside the chosen distance go back to teal, the lowest color
 
 const mercator = ([lon, lat]) => [(lon + 180) / 360, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2];
 
 const VERTEX = `#version 300 es
 in vec2 corner; in vec2 origin; in vec4 sides; in float miles;
-uniform mat4 matrix; uniform float limit; uniform float gap; out vec3 color;
+uniform mat4 matrix; uniform float limit; uniform float gap; uniform float starts[8]; uniform vec3 layers[8]; uniform vec3 near; out vec3 color;
 void main() {
   vec2 at = origin + corner.x * gap * sides.xy + corner.y * gap * sides.zw;
   gl_Position = matrix * vec4(at, 0.0, 1.0);
-  float far = clamp((miles - limit) / max(20.0 - limit, 1.0), 0.0, 1.0);
-  vec3 low = vec3(0.643, 0.333, 0.169), middle = vec3(0.886, 0.671, 0.384), high = vec3(1.0, 0.941, 0.769);
-  vec3 warm = far < 0.45 ? mix(low, middle, far / 0.45) : mix(middle, high, (far - 0.45) / 0.55);
-  color = miles > limit ? warm : vec3(0.169, 0.439, 0.514);
+  int layer = 0;
+  for (int i = 1; i < 8; i++) if (miles > starts[i]) layer = i;
+  color = miles > limit ? layers[layer] : near;
 }`;
 const FRAGMENT = `#version 300 es
 precision mediump float; in vec3 color; out vec4 result; void main() { result = vec4(color, 1.0); }`;
@@ -42,7 +46,7 @@ export class Squares {
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
-    this.at = Object.fromEntries(["matrix", "limit", "gap"].map((name) => [name, gl.getUniformLocation(program, name)]));
+    this.at = Object.fromEntries(["matrix", "limit", "gap", "starts", "layers", "near"].map((name) => [name, gl.getUniformLocation(program, name)]));
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
     const attribute = (name, size, stride, offset, each) => {
@@ -69,6 +73,9 @@ export class Squares {
     gl.uniformMatrix4fv(this.at.matrix, false, new Float32Array(m));
     gl.uniform1f(this.at.limit, this.limit);
     gl.uniform1f(this.at.gap, this.map.getZoom() > 9 ? 0.94 : 1);    // thin gaps once squares are big enough to see
+    gl.uniform1fv(this.at.starts, STARTS);
+    gl.uniform3fv(this.at.layers, LAYERS.flatMap((hex) => rgb(hex).map((v) => v / 255)));
+    gl.uniform3fv(this.at.near, rgb(NEAR).map((v) => v / 255));
     gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     gl.bindVertexArray(this.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.count);

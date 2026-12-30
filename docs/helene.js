@@ -1,111 +1,132 @@
 import * as maplibregl from "./vendor/maplibre-gl.mjs";
-import { $, plural, PHONE, get, darkStyle, failed } from "./base.js";
+import { $, PHONE, LAYERS as COLORS, rgb, get, water, relief, name, failed } from "./base.js";
 import { toGrid } from "./grid.js";
 import { fit, score, BIG } from "./rain.js";
 
-const PICKS = 20, STOPS = [[5, 23, 74, 90], [10, 44, 118, 134], [15, 98, 167, 166], [20, 181, 211, 169], [25, 255, 240, 196]];
+const PICKS = 20;
 const inches = (n) => `${n.toFixed(1)} inches`;
 const mercatorY = (lat) => Math.asinh(Math.tan(lat * Math.PI / 180));
+// Terrain's eight colors, low to high. Each starts at this many inches.
+const LEVELS = [0, 7.5, 10, 12.5, 15, 17.5, 20, 25];
+const LAYERS = COLORS.map(rgb);
+const SHADE = [6, 42, 52];
+const TOWNS = [["Asheville", -82.551, 35.540], ["Boone", -81.675, 36.162], ["Murphy", -84.034, 35.033], ["Hendersonville", -82.461, 35.264],
+  ["Morganton", -81.685, 35.690], ["Sparta", -81.121, 36.450], ["Waynesville", -82.989, 35.434]];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function color(rain) {
-  const i = Math.max(0, Math.min(STOPS.length - 2, Math.floor((rain - 5) / 5)));
-  const share = Math.max(0, Math.min(1, (rain - STOPS[i][0]) / 5));
-  return [1, 2, 3].map((k) => STOPS[i][k] + (STOPS[i + 1][k] - STOPS[i][k]) * share);
-}
-
-/** The rain map as a picture: worked out about every 2 km, smoothed, and trimmed to the 23 counties. */
+/** The rain as sheets of cut paper: one flat layer per color, each with a soft shadow down and to the right. */
 class Picture {
   constructor(outline) {
     const ring = outline.coordinates[0], lons = ring.map((p) => p[0]), lats = ring.map((p) => p[1]);
     const [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
     const top = mercatorY(north), tall = top - mercatorY(south), wide = (east - west) * Math.PI / 180;
-    this.corners = [[west, north], [east, north], [east, south], [west, south]];
     this.bounds = [[west, south], [east, north]];
-    this.small = document.createElement("canvas");
-    this.small.width = 190; this.small.height = Math.round(190 * tall / wide);
-    this.canvas = document.createElement("canvas");
-    this.canvas.width = 1520; this.canvas.height = this.small.height * 8;
+    this.w = 1500; this.h = Math.round(this.w * tall / wide);
+    const lat = (v) => Math.atan(Math.sinh(v)) * 180 / Math.PI;
+    this.corners = [[west, north], [east, north], [east, south], [west, south]];
+    this.canvas = Object.assign(document.createElement("canvas"), { width: this.w, height: this.h });
+    this.cols = 200; this.rows = Math.round(200 * tall / wide);
     this.spots = [];
-    for (let r = 0; r < this.small.height; r++) for (let c = 0; c < this.small.width; c++) {
-      const lat = Math.atan(Math.sinh(top - (r + 0.5) / this.small.height * tall)) * 180 / Math.PI;
-      const [x, y] = toGrid(west + (c + 0.5) / this.small.width * (east - west), lat);
-      this.spots.push([x / 1000, y / 1000]);
-    }
-    this.trim = new Path2D();
-    for (const [lon, lat] of ring) {
-      this.trim.lineTo((lon - west) / (east - west) * this.canvas.width, (top - mercatorY(lat)) / tall * this.canvas.height);
+    for (let r = 0; r <= this.rows; r++) for (let c = 0; c <= this.cols; c++) {
+      const [x, y2] = toGrid(west + c / this.cols * (east - west), lat(top - r / this.rows * tall));
+      this.spots.push([x / 1000, y2 / 1000]);
     }
   }
-  draw(map) {
-    const small = this.small.getContext("2d"), image = small.createImageData(this.small.width, this.small.height);
-    this.spots.forEach(([x, y], i) => image.data.set([...color(map.at(x, y)), 255], i * 4));
-    small.putImageData(image, 0, 0);
-    const large = this.canvas.getContext("2d");
-    large.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    large.save(); large.clip(this.trim); large.imageSmoothingQuality = "high";
-    large.drawImage(this.small, 0, 0, this.canvas.width, this.canvas.height);
-    large.restore();
+  /** Work out the rain on a grid. */
+  measure(map) { return Float32Array.from(this.spots, ([x, y]) => map.at(x, y)); }
+  draw(values) {
+    const { w, h, cols, rows } = this, sheet = this.canvas.getContext("2d"), image = sheet.createImageData(w, h), out = new Uint32Array(image.data.buffer);
+    const across = Float32Array.from({ length: w }, (_, x) => x / w * cols), at = new Float32Array(w * h);
+    for (let y = 0, i = 0; y < h; y++) {
+      const v = y / h * rows, r = v | 0, fy = v - r;
+      for (let x = 0; x < w; x++, i++) {
+        const u = across[x], c = u | 0, fx = u - c, k = r * (cols + 1) + c, d = k + cols + 1;
+        at[i] = (values[k] * (1 - fx) + values[k + 1] * fx) * (1 - fy) + (values[d] * (1 - fx) + values[d + 1] * fx) * fy;
+      }
+    }
+    const DX = 7, DY = 9;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      const v = at[i]; let b = 0;
+      while (b < 7 && v >= LEVELS[b + 1]) b++;
+      let [red, green, blue] = LAYERS[b];
+      if (b < 7) {
+        // Shadow from the sheet above, a little up and to the left.
+        const j = Math.max(0, y - DY) * w + Math.max(0, x - DX), over = (at[j] - LEVELS[b + 1]) * 5 + 0.5;
+        if (over > 0) { const s = Math.min(1, over) * 0.3; red += (SHADE[0] - red) * s; green += (SHADE[1] - green) * s; blue += (SHADE[2] - blue) * s; }
+        // Smooth the edge between two sheets.
+        const slope = Math.abs(at[Math.min(i + 1, at.length - 1)] - v) + Math.abs(at[Math.min(i + w, at.length - 1)] - v) + 1e-4, near = 1 - (LEVELS[b + 1] - v) / slope;
+        if (near > 0) { const n = LAYERS[b + 1]; red += (n[0] - red) * near; green += (n[1] - green) * near; blue += (n[2] - blue) * near; }
+      }
+      out[i] = 0xff000000 | blue << 16 | green << 8 | red;
+    }
+    sheet.putImageData(image, 0, 0);
   }
 }
 
 const points = (list) => ({ type: "FeatureCollection", features: list.map((g) =>
   ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [g.lon, g.lat] } })) });
 
+/** Where the map sits: clear of the words, which float in open water to its upper left. */
+const room = () => PHONE ? 14 : { left: Math.round(innerWidth * 0.27), right: Math.round(innerWidth * 0.05), top: 30, bottom: 96 };
+
 async function start() {
-  const [data, style] = await Promise.all([get("data/helene.json", (r) => r.json()), darkStyle()]);
+  const [data] = [await get("data/helene.json", (r) => r.json())];
   const volunteers = data.gauges.filter((g) => g.kind === 0), official = data.gauges.filter((g) => g.kind > 0);
   const best = data.best.map((i) => data.gauges[i]), big = volunteers.filter((g) => g.inches >= BIG);
   const picture = new Picture(data.outline), picks = [];
   let view = "yours", shown = false, now;
 
-  const map = new maplibregl.Map({ container: "map", style, bounds: picture.bounds, fitBoundsOptions: { padding: PHONE ? 12 : 40 },
-    minZoom: 5.5, maxZoom: 11, maxPitch: 0, dragRotate: false, attributionControl: { compact: true }, cooperativeGestures: PHONE });
+  const map = new maplibregl.Map({ ...water(room(), picture.bounds), minZoom: 5.5, maxZoom: 11 });
   map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-  map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }));
+  if (innerWidth > 600) map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   await map.once("style.load");    // don't wait for every basemap tile
-  const layers = map.getStyle().layers, labels = layers.find((l) => l.type === "symbol")?.id;
-  const under = layers.find((l) => l.type === "line")?.id ?? labels;
-
   map.addSource("rain", { type: "canvas", canvas: picture.canvas, coordinates: picture.corners, animate: false });
-  map.addLayer({ id: "rain", type: "raster", source: "rain", paint: { "raster-fade-duration": 0 } }, under);
-  // Shaded hills, so visitors can see the slopes while they pick. The page works without them.
-  map.addSource("hills", { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-    encoding: "terrarium", tileSize: 256, maxzoom: 11, attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Elevation: Mapzen</a>' });
-  map.addLayer({ id: "hills", type: "hillshade", source: "hills", paint: { "hillshade-shadow-color": "#06181e",
-    "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#06181e", "hillshade-exaggeration": 0.35 } }, under);
+  map.addLayer({ id: "rain", type: "raster", source: "rain", paint: { "raster-fade-duration": 0 } });
+  relief(map, data.outline, 0.4);
   const shape = (geometry) => ({ type: "geojson", data: { type: "Feature", properties: {}, geometry } });
-  map.addSource("lines", shape(data.lines)); map.addSource("outline", shape(data.outline));
-  map.addLayer({ id: "lines", type: "line", source: "lines", paint: { "line-color": "#0a2a33", "line-width": 0.8, "line-opacity": 0.7 } }, labels);
-  map.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": "#ffffff", "line-width": 1.2, "line-opacity": 0.7 } }, labels);
+  map.addSource("lines", shape(data.lines));
+  map.addLayer({ id: "lines", type: "line", source: "lines", paint: { "line-color": "#12333c", "line-width": 0.7, "line-opacity": 0.28 } });
+  name(map, TOWNS);
 
   const near = (small, large) => ["interpolate", ["linear"], ["zoom"], 6, small, 10, large];
   const dots = (id, list, paint) => {
     map.addSource(id, { type: "geojson", data: points(list) });
     map.addLayer({ id, type: "circle", source: id, paint });
   };
-  dots("silent", data.silent.map(([lon, lat]) => ({ lon, lat })), { "circle-radius": near(2, 4), "circle-color": "transparent", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1, "circle-stroke-opacity": 0.7 });
+  dots("silent", data.silent.map(([lon, lat]) => ({ lon, lat })), { "circle-radius": near(2, 4), "circle-color": "transparent", "circle-stroke-color": "#12333c", "circle-stroke-width": 1, "circle-stroke-opacity": 0.45 });
   // Official gauges are squares, so they don't depend on color alone.
   const square = new Uint8Array(12 * 12 * 4);
   for (let i = 0; i < 144; i++) {
     const edge = i % 12 === 0 || i % 12 === 11 || i < 12 || i > 131;
-    square.set(edge ? [10, 42, 51, 255] : [255, 255, 255, 255], i * 4);
+    square.set(edge ? [255, 255, 255, 255] : [18, 51, 60, 255], i * 4);
   }
   map.addImage("official-gauge", { width: 12, height: 12, data: square }, { pixelRatio: 1.5 });
   map.addSource("official", { type: "geojson", data: points(official) });
   map.addLayer({ id: "official", type: "symbol", source: "official", layout: { "icon-image": "official-gauge", "icon-allow-overlap": true, "icon-size": near(0.9, 1.7) } });
-  dots("off", volunteers, { "circle-radius": near(3.5, 9), "circle-color": "#0a2a33", "circle-opacity": 0.55, "circle-stroke-color": "#ffc469", "circle-stroke-width": 1.8 });
-  dots("on", [], { "circle-radius": near(4, 9), "circle-color": "#ffc469", "circle-stroke-color": "#0a2a33", "circle-stroke-width": 1 });
+  dots("off", volunteers, { "circle-radius": near(3, 8), "circle-color": "#12333c", "circle-opacity": 0.25, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.8 });
+  dots("on", [], { "circle-radius": near(3, 7), "circle-color": "#ffffff", "circle-stroke-color": "#12333c", "circle-stroke-width": 2.2 });
 
   const amounts = [];
   const isOn = (g) => g.kind === 0 ? view === "everyone" || (view === "yours" && picks.includes(g)) || (view === "best" && best.includes(g))
     : view !== "automatic" || g.kind === 2;
+  let height, frame;
+  /** Raise or lower the paper to new heights, so visitors see what the change did. */
+  const rise = (goal) => {
+    cancelAnimationFrame(frame);
+    const from = height, began = performance.now(), source = map.getSource("rain");
+    const step = () => {
+      const t = !from || still ? 1 : Math.min(1, (performance.now() - began) / 700), ease = 1 - (1 - t) ** 3;
+      height = t === 1 ? goal : goal.map((v, i) => from[i] + (v - from[i]) * ease);
+      picture.draw(height);
+      source.play(); map.once("render", () => { if (t === 1) source.pause(); }); map.triggerRepaint();
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    step();
+  };
   const redraw = () => {
     const on = data.gauges.filter(isOn);
     now = fit(on, data);
-    picture.draw(now);
-    map.getSource("rain").play(); map.once("render", () => map.getSource("rain").pause());
-    map.triggerRepaint();
+    rise(picture.measure(now));
     map.getSource("on").setData(points(on.filter((g) => g.kind === 0)));
     map.getSource("off").setData(points(volunteers.filter((g) => !isOn(g))));
     map.getSource("official").setData(points(on.filter((g) => g.kind > 0)));
@@ -125,7 +146,7 @@ async function start() {
     const left = PICKS - picks.length;
     $("left").textContent = left;
     $("left-text").textContent = left === 1 ? "gauge left to switch on" : left ? "gauges left to switch on" : "gauges left. Ready to see the rest?";
-    $("latest").textContent = latest ? `Near ${latest.place}: ${inches(latest.inches)}.` : "Each one shows what it measured, and the map redraws.";
+    $("latest").textContent = latest ? `Near ${latest.place}: ${inches(latest.inches)}.` : "Each one shows what it measured.";
     $("show").disabled = left > 0; $("show").classList.toggle("primary", left === 0);
     $("rest").disabled = left === 0; $("add").disabled = left === 0; $("places").disabled = left === 0;
     $("again").disabled = picks.length === 0;
@@ -198,13 +219,12 @@ async function start() {
     $("official-found").textContent = score(start, volunteers).found;
     $("surprises").replaceChildren(...[...volunteers].sort((a, b) => lost(b) - lost(a)).slice(0, 5).map((g) => {
       const item = document.createElement("li");
-      item.append(Object.assign(document.createElement("b"), { textContent: `Near ${g.place}, ${g.county} County` }), document.createElement("br"),
-        `Measured ${inches(g.inches)}. The official map says ${inches(start.at(g.x, g.y))}.`);
+      item.append(Object.assign(document.createElement("b"), { textContent: `${g.inches.toFixed(1)}″` }),
+        `Near ${g.place}, ${g.county} County. The official map says ${start.at(g.x, g.y).toFixed(1)} inches.`);
       return item;
     }));
     document.querySelectorAll("[data-when]").forEach((part) => { part.hidden = part.dataset.when !== "after"; });
     setView("everyone");
-    document.querySelector(".details").scrollTop = 0;
     $("answer").focus({ preventScroll: PHONE });
   });
   $("again").addEventListener("click", reset); $("restart").addEventListener("click", reset);

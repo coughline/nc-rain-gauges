@@ -1,9 +1,13 @@
 import * as maplibregl from "./vendor/maplibre-gl.mjs";
-import { $, number, plural, PHONE, get, darkStyle, failed } from "./base.js";
+import { $, number, plural, PHONE, LAYERS, get, water, relief, name, failed } from "./base.js";
 import { readGrid } from "./grid.js";
-import { Squares } from "./squares.js";
+import { Squares, STARTS, NEAR } from "./squares.js";
 
-const STATE = [[-84.4, 33.8], [-75.4, 36.65]];
+const STATE = [[-84.33, 33.84], [-75.45, 36.59]];
+const TOWNS = [["Asheville", -82.55, 35.54], ["Boone", -81.67, 36.16], ["Charlotte", -80.84, 35.17], ["Greensboro", -79.79, 36.02], ["Raleigh", -78.64, 35.73],
+  ["Fayetteville", -78.88, 35.0], ["Wilmington", -77.93, 34.18], ["Greenville", -77.37, 35.56], ["Elizabeth City", -76.25, 36.25]];
+/** The map sits below the words, which float in open water. */
+const room = () => PHONE ? 12 : { left: Math.round(innerWidth * 0.05), right: Math.round(innerWidth * 0.05), top: 250, bottom: 34 };
 
 async function unpack(response) {
   const bytes = await response.arrayBuffer(), [a, b] = new Uint8Array(bytes, 0, 2);
@@ -15,19 +19,20 @@ async function unpack(response) {
 const about = (tenths) => tenths < 10 ? "Less than a mile" : `About ${plural(Math.round(tenths / 10), "mile")}`;
 
 async function start() {
-  const [buffer, style] = await Promise.all([get("data/nc.bin.gz", unpack), darkStyle()]);
+  const [buffer, outline] = await Promise.all([get("data/nc.bin.gz", unpack), get("data/nc-outline.json", (r) => r.json())]);
   const grid = readGrid(buffer), { info } = grid, squares = new Squares(grid);
-  const map = new maplibregl.Map({ container: "map", style, bounds: STATE, fitBoundsOptions: { padding: PHONE ? 8 : 30 },
-    minZoom: 4.5, maxZoom: 12, maxPitch: 0, dragRotate: false, attributionControl: { compact: true }, cooperativeGestures: PHONE });
+  const map = new maplibregl.Map({ ...water(room(), STATE), minZoom: 4.5, maxZoom: 12 });
   map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-  map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }));
-  await map.once("style.load");    // don't wait for every basemap tile
-  const labels = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
-  map.addLayer(squares, map.getStyle().layers.find((l) => l.type === "line")?.id ?? labels);
+  if (innerWidth > 600) map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+  await map.once("style.load");
+  map.addSource("state", { type: "geojson", data: { type: "Feature", properties: {}, geometry: outline } });
+  map.addLayer({ id: "state", type: "fill", source: "state", paint: { "fill-color": "#0a3a47" } });    // where nobody lives
+  map.addLayer(squares);
+  relief(map, outline, 0.3);
   map.addSource("gauges", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: info.dots } } });
   map.addLayer({ id: "gauges", type: "circle", source: "gauges", paint: { "circle-color": "#ffffff",
-    "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 0.7, 7, 1.3, 10, 4], "circle-opacity": 0.9 } }, labels);
+    "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 0.7, 7, 1.3, 10, 4], "circle-opacity": 0.9 } });
+  name(map, TOWNS);
 
   const percent = (homes) => { const p = 100 * homes / info.homes; return `${p < 1 ? p.toFixed(1) : p < 10 ? p.toFixed(1) : Math.round(p)}%`; };
   $("middle").textContent = info.middle;
@@ -42,8 +47,9 @@ async function start() {
     const miles = Number($("limit").value), homes = info.beyond[miles];
     $("share").textContent = percent(homes);
     $("homes").textContent = number(homes);
-    $("limit-text").textContent = $("limit-label").textContent = $("legend-limit").textContent = plural(miles, "mile");
-    $("near-text").textContent = `${plural(miles, "mile")} or closer`;
+    $("limit-text").textContent = $("limit-label").textContent = plural(miles, "mile");
+    // The scale dims with the map: every color inside the chosen distance goes back to teal.
+    document.querySelectorAll(".steps i").forEach((step, i) => { step.style.background = (STARTS[i + 1] ?? Infinity) <= miles ? NEAR : LAYERS[i]; });
     $("limit").setAttribute("aria-valuetext", plural(miles, "mile"));
     squares.update(miles);
   }

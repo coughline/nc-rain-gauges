@@ -26,3 +26,6 @@
 - Eric put the folder on GitHub, turned on GitHub Pages and merged the portfolio page. Everything is live.
 - Checked the live maps with the real background map: roads, town names and state lines show, and the numbers match.
 - Found one problem on the live Helene map: the official gauges were brown squares, not white. The background map has its own icon called "square", and it replaced ours. Renamed ours to fix it.
+
+- Eric pushed the fix, and the squares are white on the live map.
+- Eric chose a new look for both maps, layered paper like the portfolio homepage, and asked for shaded relief. Rebuilt both pages with it. The data and results didn't change.

@@ -72,6 +72,16 @@ Average miss at the volunteer gauges, each hidden in turn, using exact spots and
 
 The official gauges get the broad pattern right. What they miss is how extreme it got between them.
 
+## The look
+
+| Choice | Now | Why | What else it could be |
+|---|---|---|---|
+| Style | Layered paper, from Eric's Terrain style guide (**Eric chose this, December 30, 2026**) | Matches the portfolio homepage, and flat steps are easier to read than a blend | The first look: a dark map with a background map |
+| Shaded relief | On both maps, inside the edge only (**Eric asked for it, December 30, 2026**) | Shows the mountains and helps visitors pick gauges. The style guide says no textures inside a map, so this is an exception | Flat paper |
+| Rain colors | Eight steps. Rust starts at 20 inches and snow at 25 (open) | 20 inches is the total the page is about | Other steps |
+| Distance colors | Eight steps from under 1 mile to 15 or more. Squares inside the slider's distance turn teal (open) | Same color order as every other map on the site | Other steps |
+| Background map | None. Town names are written in (open) | Keeps the map one clear shape on open water | Roads and more towns |
+
 ## Known limits
 
 - Automatic stations report whole calendar days. Most other gauges are read around 7 a.m., so the windows differ by some hours.
@@ -85,5 +95,5 @@ The official gauges get the broad pattern right. What they miss is how extreme i
 - Square positions match the pyproj library's.
 - Distances for 1,500 random squares are within 0.05 miles of pyproj's, which uses the Earth's true shape.
 - The map file holds no exact locations. Every gauge in it sits at the middle of a 2 km square, and its distances match those moved gauges.
-- The page was tested in Chrome at desktop and phone sizes without the background map, then live at desktop size with it.
+- Both pages were tested in Chrome at four sizes, from phone to large desktop, with the shaded relief.
 - The page's rain sums match the Python ones, and hiding a gauge gives the same answer as leaving it out (`check_rain.mjs`).
