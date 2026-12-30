@@ -16,4 +16,11 @@
 - Eric chose 2 km squares for blurring the gauges.
 - Built the stage one web map in `docs`, in the same style as the Census grid page.
 
-Next: Eric previews the map on the PC. Then stage two.
+- Eric added the stage one map to Git and said to start stage two.
+- Added up Helene totals for 145 volunteer and 49 official gauges. Tested ways to estimate rain between gauges and chose kriging.
+- Built the Helene page, `docs/helene.html`. The official map would have shown 1 of the volunteers' 18 totals of 20 inches or more.
+
+- Eric said to publish. Checked the files for exact locations and private details first, and took two volunteers' station numbers out of the notes and scripts. The doubtful zero is now caught by a rule instead. The Helene data file came out exactly the same.
+- Wrote the portfolio page and its picture.
+
+Next: put the folder on GitHub, turn on GitHub Pages, then merge the portfolio page.

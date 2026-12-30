@@ -33,9 +33,57 @@ How much to blur. Totals on the page come from the exact spots. Only the map use
 
 A 2 km square with fewer than 10 homes could still give a volunteer away. Those gauges (66 of the 2,953 used, neighboring states included) move to the nearest square with at least 10 homes (10 is **open**). They look like every other gauge, so nobody can tell which ones they are. A typical gauge moves 0.5 miles and the longest move is 5.0.
 
+## Stage two: Turn off the volunteers
+
+| Choice | Now | Why | What else it could be |
+|---|---|---|---|
+| Which gauges get a storm total | Only those whose reports cover all four mornings: 145 volunteer and 49 official (open) | A missing report is not zero rain | Estimate the missing days, which would mix guesses with measurements |
+| Multi-day amounts | Used to fill missing days if they fit the gap, start no earlier than September 24 and end by October 3 (open) | Adds 17 volunteer gauges and 7 official ones. The extra days were nearly dry: about half an inch at a typical gauge | Leave those gauges out |
+| A report of exactly 0.00 for the morning of September 26 | That gauge gets no total (open) | It rained at every other mountain gauge that reported that morning. One gauge, near Spruce Pine, is affected | Keep it |
+| The highest total, near Connestee Falls | Kept, with a note on the page (open) | 32.61 inches, against 15 to 17 at the four nearest gauges. CoCoRaHS staff checked its September 26 reading with the volunteer | Leave it out |
+| How rain is estimated between gauges | Ordinary kriging, with a 40 km reach (open) | The most accurate of the simple methods tested. See below | Inverse distance weighting |
+| Height above sea level | Not used (open) | It improved the average miss by less than 0.1 inches in a test | Add it later |
+| How a map is scored | Each volunteer gauge is hidden in turn and guessed from the rest (open) | Every map is scored on the same gauges, so the scores can be compared | Score only the gauges nobody switched on |
+| The computer's 20 | Picked one at a time, each the most helpful, knowing every total (open) | Shows about the best 20 gauges could do | 20 spread out evenly, which did no better than random |
+| The "4 automatic" view | Added at the end (open) | 45 of the 49 official gauges are cooperative stations, and volunteers read many of them | Drop it |
+
+### Tests of the rain estimate
+
+Average miss at the volunteer gauges, each hidden in turn, using exact spots and before the Spruce Pine gauge was left out:
+
+| Method | Every gauge | Official gauges only |
+|---|---|---|
+| The same rain everywhere | 3.97 inches | 3.93 |
+| Copy the nearest gauge | 2.07 | 2.33 |
+| Inverse distance, power 2 | 2.18 | 2.33 |
+| Inverse distance, power 4 | 1.74 | 2.05 |
+| Kriging, 40 km reach (**used now**) | 1.68 | 2.03 |
+| Kriging with height | 1.68 | 1.95 |
+
+### What the page finds
+
+| Map | Average miss | 20-inch totals shown, of 18 |
+|---|---|---|
+| 4 automatic stations | 4.19 inches | 0 |
+| 49 official gauges | 1.99 | 1 |
+| Plus 20 at random | 1.91 | |
+| Plus the computer's 20 | 1.55 | 3 |
+| Every gauge | 1.66 | 5 |
+
+The official gauges get the broad pattern right. What they miss is how extreme it got between them.
+
+## Known limits
+
+- Automatic stations report whole calendar days. Most other gauges are read around 7 a.m., so the windows differ by some hours.
+- Asheville Airport lost its connection on September 27, so its total may be too low.
+- Gauges in Tennessee, Virginia, Georgia and South Carolina aren't used, so the map is weakest along the state line.
+- The state's ECONet and other automatic stations aren't included.
+- Volunteers' totals are public on cocorahs.org. The blur keeps this page from pointing at homes, but it can't hide what is already published there.
+
 ## Checks
 
 - Square positions match the pyproj library's.
 - Distances for 1,500 random squares are within 0.05 miles of pyproj's, which uses the Earth's true shape.
 - The map file holds no exact locations. Every gauge in it sits at the middle of a 2 km square, and its distances match those moved gauges.
 - The page was tested in Chrome at desktop and phone sizes, without the background map, which couldn't be reached from the test machine.
+- The page's rain sums match the Python ones, and hiding a gauge gives the same answer as leaving it out (`check_rain.mjs`).

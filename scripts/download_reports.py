@@ -1,4 +1,4 @@
-"""Download the CoCoRaHS reports this project uses into data/raw. Files already there are skipped.
+"""Download the rain reports this project uses into data/raw. Files already there are skipped.
 
 Usage: uv run --no-project python scripts/download_reports.py
 
@@ -22,6 +22,44 @@ for state in ("NC", "VA", "TN", "GA", "SC"):
     FILES[f"november_2026_{state}.csv"] = ("Daily", state, "11/1/2026", "11/30/2026")
 
 
+# The official gauges' reports, from NOAA. A week longer, for the same reason as above.
+OFFICIAL = "https://www.ncei.noaa.gov/access/services/data/v1"
+
+
+def official():
+    name = "helene_official.csv"
+    if (RAW / name).exists():
+        print(f"{name}: already here")
+        return
+    with open(Path(__file__).parent / "official_stations.csv", encoding="utf-8", newline="") as file:
+        stations = [row["station"] for row in csv.DictReader(file)]
+    query = urllib.parse.urlencode({
+        "dataset": "daily-summaries", "stations": ",".join(stations), "startDate": "2024-09-24",
+        "endDate": "2024-10-05", "dataTypes": "PRCP,MDPR,DAPR", "format": "csv",
+        "units": "standard", "includeStationLocation": "1"})
+    with urllib.request.urlopen(f"{OFFICIAL}?{query}", timeout=180) as answer:
+        body = answer.read()
+    rows = list(csv.DictReader(body.decode("utf-8").splitlines()))
+    if not rows or "STATION" not in rows[0]:
+        raise SystemExit(f"{name}: the answer isn't a table of reports, so nothing was saved. "
+                         "Wait a few minutes and run this again.")
+    (RAW / name).write_bytes(body)
+    print(f"{name}: {len(rows):,} days from {len({row['STATION'] for row in rows})} stations saved")
+
+
+# County shapes from the Census Bureau, packed for the web by the us-atlas project.
+COUNTIES = "https://registry.npmjs.org/us-atlas/-/us-atlas-3.0.1.tgz"
+
+
+def counties():
+    if (RAW / "us_atlas.tgz").exists():
+        print("us_atlas.tgz: already here")
+        return
+    with urllib.request.urlopen(COUNTIES, timeout=180) as answer:
+        (RAW / "us_atlas.tgz").write_bytes(answer.read())
+    print("us_atlas.tgz: county shapes saved")
+
+
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
     for name, (kind, state, start, end) in FILES.items():
@@ -43,6 +81,8 @@ def main():
                              "Wait a few minutes and run this again.")
         (RAW / name).write_bytes(body)
         print(f"{name}: {len(rows):,} reports saved")
+    official()
+    counties()
 
 
 if __name__ == "__main__":

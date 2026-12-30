@@ -1,47 +1,24 @@
 import * as maplibregl from "./vendor/maplibre-gl.mjs";
+import { $, number, plural, PHONE, get, darkStyle, failed } from "./base.js";
 import { readGrid } from "./grid.js";
 import { Squares } from "./squares.js";
 
-const $ = (id) => document.getElementById(id);
-const number = (n) => n.toLocaleString("en-US");
-const plural = (n, word) => `${number(n)} ${word}${n === 1 ? "" : "s"}`;
 const STATE = [[-84.4, 33.8], [-75.4, 36.65]];
 
-async function get(url, read) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return read(response);
-}
 async function unpack(response) {
   const bytes = await response.arrayBuffer(), [a, b] = new Uint8Array(bytes, 0, 2);
   if (a !== 0x1f || b !== 0x8b) return bytes;    // some servers unzip it on the way
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
-/** OpenFreeMap's light style, cut down to what helps here and recolored for a dark map. */
-function darken(style) {
-  const lines = { boundary_2: "#86a9b2", boundary_3: "#24505c", highway_motorway_inner: "#2f5d69", highway_major_inner: "#1f4854" };
-  style.layers = style.layers.filter((l) => ["background", "water"].includes(l.id) || l.id in lines
-    || /^label_(city|city_capital|town|village|state)$/.test(l.id));
-  for (const l of style.layers) {
-    if (l.id === "background") l.paint = { "background-color": "#0e333d" };
-    else if (l.id === "water") l.paint = { "fill-color": "#071f27" };
-    else if (l.id in lines) l.paint = { ...l.paint, "line-color": lines[l.id], "line-opacity": 1 };
-    else l.paint = { "text-color": l.id === "label_state" ? "#9db9c0" : "#f4ece6", "text-halo-color": "#0a2a33", "text-halo-width": 1.4 };
-  }
-  return style;
-}
-
 /** A distance in words. The map's gauges are blurred, so tenths of a mile would promise too much. */
 const about = (tenths) => tenths < 10 ? "Less than a mile" : `About ${plural(Math.round(tenths / 10), "mile")}`;
 
 async function start() {
-  const [buffer, style] = await Promise.all([get("data/nc.bin.gz", unpack),
-    get("https://tiles.openfreemap.org/styles/positron", (r) => r.json())]);
+  const [buffer, style] = await Promise.all([get("data/nc.bin.gz", unpack), darkStyle()]);
   const grid = readGrid(buffer), { info } = grid, squares = new Squares(grid);
-  const phone = matchMedia("(max-width: 800px)").matches;
-  const map = new maplibregl.Map({ container: "map", style: darken(style), bounds: STATE, fitBoundsOptions: { padding: phone ? 8 : 30 },
-    minZoom: 4.5, maxZoom: 12, maxPitch: 0, dragRotate: false, attributionControl: { compact: true }, cooperativeGestures: phone });
+  const map = new maplibregl.Map({ container: "map", style, bounds: STATE, fitBoundsOptions: { padding: PHONE ? 8 : 30 },
+    minZoom: 4.5, maxZoom: 12, maxPitch: 0, dragRotate: false, attributionControl: { compact: true }, cooperativeGestures: PHONE });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }));
@@ -88,7 +65,4 @@ async function start() {
   $("message").textContent = "";
 }
 
-start().catch((error) => {
-  console.error(error);
-  $("message").textContent = "The map didn’t load. Check your connection and reload the page.";
-});
+start().catch(failed);
