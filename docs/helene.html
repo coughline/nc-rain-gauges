@@ -9,60 +9,46 @@
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body class="helene">
+<body>
+<nav class="site deep" aria-label="Main">
+  <a href="https://portfolio-site.coughline.workers.dev/">Eric Coughlin</a>
+  <div><a href="index.html">Who’s measuring?</a><a href="helene.html" aria-current="page">Helene’s rain</a><a href="https://portfolio-site.coughline.workers.dev/projects/turn-off-the-volunteers/">About this project</a></div>
+</nav>
 <main>
-  <header class="intro">
-    <nav class="stages" aria-label="Maps"><a href="index.html">Who’s measuring?</a><a href="helene.html" aria-current="page">Helene’s rain</a></nav>
-    <h1>Turn off the volunteers</h1>
-
-    <div data-when="before">
-      <p>This is Hurricane Helene’s rain in western North Carolina, mapped from official gauges only. Volunteers were measuring too. Switch on 20 of their gauges, wherever you think it rained hardest.</p>
-      <p class="headline" role="status"><strong id="left">20</strong>
-        <span><span id="left-text">gauges left to switch on</span><br><span id="latest" class="small">Each one shows what it measured, and the map redraws.</span></span></p>
-      <div class="choose"><select id="places" aria-label="Choose a gauge by place" disabled><option value="">Click the map, or choose a place</option></select>
-        <button type="button" id="add" disabled>Switch on</button></div>
-      <div class="buttons">
-        <button type="button" id="show" disabled>Show the full network</button>
-        <button type="button" id="rest" disabled>Pick the rest for me</button>
-        <button type="button" id="again" disabled>Start over</button>
-      </div>
-    </div>
-
-    <div data-when="after" hidden>
-      <p class="headline" id="answer" tabindex="-1"><strong><span id="official-found">…</span> of <span id="big">…</span></strong>
-        <span>That’s how many of the volunteers’ 20-inch totals the official map would have shown. You switched on <b id="caught">…</b> of those <span id="big-again">…</span> gauges.</span></p>
-      <div class="views" role="group" aria-label="Choose which gauges make the map">
-        <button type="button" data-view="official">Official only</button>
-        <button type="button" data-view="yours">With your 20</button>
-        <button type="button" data-view="best">Computer’s 20</button>
-        <button type="button" data-view="everyone">Every gauge</button>
-        <button type="button" data-view="automatic">4 automatic</button>
-        <button type="button" id="restart">Start over</button>
-      </div>
-    </div>
-
-    <div class="legend">
-      <span>5 inches</span><i></i><span>25 or more</span>
-      <span class="key-official">Official gauge</span>
-      <span class="key-off">Volunteer gauge, off</span>
-      <span class="key-on">Volunteer gauge, on</span>
-      <span class="key-silent" data-when="after" hidden>Reports missing, so not used</span>
-    </div>
-  </header>
-
-  <section class="map-area" aria-label="Map">
+  <section class="hero deep" aria-label="Map">
     <div id="map"></div>
     <p id="message" role="status">Loading the map</p>
+    <div class="say">
+      <h1>Turn off the volunteers</h1>
+      <div data-when="before">
+        <p>This is Hurricane Helene’s rain, mapped from official gauges only. Volunteers were measuring too. Switch on 20 of their gauges, wherever you think it rained hardest.</p>
+        <p class="count" role="status"><strong id="left">20</strong><span><span id="left-text">gauges left to switch on</span><br><span id="latest" class="small">Each one shows what it measured.</span></span></p>
+        <div class="row"><select id="places" aria-label="Choose a gauge by place" disabled><option value="">Click the map, or choose a place</option></select>
+          <button type="button" id="add" disabled>Switch on</button></div>
+        <div class="row"><button type="button" id="show" disabled>Show the full network</button><button type="button" id="rest" disabled>Pick the rest for me</button><button type="button" id="again" disabled>Start over</button></div>
+      </div>
+      <div data-when="after" hidden>
+        <p class="answer" id="answer" tabindex="-1"><strong><span id="official-found">…</span> of <span id="big">…</span></strong>
+          That’s how many of the volunteers’ 20-inch totals the official map would have shown. You switched on <b id="caught">…</b> of those <span id="big-again">…</span> gauges.</p>
+        <div class="views" role="group" aria-label="Choose which gauges make the map">
+          <button type="button" data-view="official">Official only</button><button type="button" data-view="yours">With your 20</button><button type="button" data-view="best">Computer’s 20</button><button type="button" data-view="everyone">Every gauge</button><button type="button" data-view="automatic">4 automatic</button><button type="button" id="restart">Start over</button>
+        </div>
+      </div>
+    </div>
+    <div class="scale">
+      <p class="keys"><span class="official">Official gauge</span><span class="off">Volunteer, off</span><span class="on">Volunteer, on</span></p>
+      <ol class="steps" aria-label="Inches of rain"><li><i style="background:var(--teal)"></i>&lt;7.5</li><li><i style="background:var(--mist)"></i>7.5</li><li><i style="background:var(--sage)"></i>10</li><li><i style="background:var(--sand)"></i>12.5</li><li><i style="background:var(--ochre)"></i>15</li><li><i style="background:var(--clay)"></i>17.5</li><li><i style="background:var(--rust)"></i><b>20</b></li><li><i style="background:var(--snow)"></i>25+ in</li></ol>
+    </div>
   </section>
 
-  <div class="details">
-    <section data-when="after" hidden>
+  <div class="wrap page">
+    <div class="two" data-when="after" hidden>
+      <section>
       <h2>What the official map missed most</h2>
       <ul class="surprises" id="surprises"></ul>
       <p class="small">The Connestee Falls total is far above the four nearest gauges, which had 15 to 17 inches. CoCoRaHS staff checked one of its four readings with the volunteer, so I kept it, but treat it with care.</p>
     </section>
-
-    <section data-when="after" hidden>
+      <section>
       <h2>How close did each map get?</h2>
       <table>
         <thead><tr><th scope="col">Map made from</th><th scope="col">Average miss</th><th scope="col">20-inch spots shown</th></tr></thead>
@@ -71,16 +57,16 @@
       <p>To score a map, I hid each volunteer gauge in turn, let the map guess its total from the other gauges, and compared. The miss is the average over all of them.</p>
       <p>Twenty gauges picked at random usually miss by about <span id="random">…</span>. The computer saw every total before it chose, so its 20 show about the best anyone could do. They even beat using every gauge, because a few gauges disagree with their neighbors.</p>
     </section>
-
+    </div>
     <section data-when="after" hidden>
       <h2>So, what would we miss?</h2>
       <p>Not the big picture. The official gauges show where the heaviest rain fell. What they miss is how extreme it got between them.</p>
       <p>And “official” hides something: 45 of those 49 gauges belong to the National Weather Service’s cooperative network, and volunteers read many of them too. Choose “4 automatic” to see the map without them.</p>
     </section>
-
+    <div class="two">
     <section>
       <h2>Reading the map</h2>
-      <p>The colors are my own estimate of the rain between gauges. Nearby gauges count most. The estimate doesn’t know about slopes, which can change rain within a mile or two. The shaded hills are there to help you pick.</p>
+      <p>The colors are my own estimate of the rain between gauges. Nearby gauges count most. The estimate doesn’t know about slopes, which can change rain within a mile or two. The shaded relief is there to help you pick. </p>
       <p>Totals add up the reports of September 25 to 28, 2024. Most gauges are read around 7 a.m., so that’s the rain from early on September 24 to early on September 28. The 4 automatic stations use whole calendar days.</p>
     </section>
 
@@ -101,14 +87,14 @@
       <ul class="sources">
         <li>Volunteer gauges: <a href="https://www.cocorahs.org/">CoCoRaHS</a>, the Community Collaborative Rain, Hail and Snow Network, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I added up the totals, moved the locations and made the rain map, which is my own estimate and not a CoCoRaHS product.</li>
         <li>Official gauges: <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA daily climate records</a>.</li>
-        <li>County lines: U.S. Census Bureau, through <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Hills: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain tiles</a>.</li>
-        <li>Basemap: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</li>
+        <li>County lines: U.S. Census Bureau, through <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Shaded relief: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain tiles</a>.</li>
       </ul>
     </section>
 
-    <footer>Personal learning project. Views are my own.</footer>
+    </div>
   </div>
 </main>
+<footer><div class="wrap"><p><b>Eric Coughlin</b><br>Data, maps and tools for the places we build.</p><p>Personal learning project. Views are my own.</p></div></footer>
 <noscript>This map needs JavaScript.</noscript>
 <script type="module" src="helene.js"></script>
 </body>

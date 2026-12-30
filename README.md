@@ -18,9 +18,10 @@ Needs [uv](https://docs.astral.sh/uv/). In PowerShell, from this folder:
     uv run scripts\measure_distance.py
     uv run scripts\export_map.py
     uv run scripts\prepare_helene.py
+    uv run --no-project python scripts\export_outline.py
     uv run --no-project python scripts\serve.py
 
-Then open http://127.0.0.1:8768 to see the maps. The background map needs the internet.
+Then open http://127.0.0.1:8768 to see the maps. The shaded relief needs the internet.
 
 - `download_reports.py` saves the rain reports and county shapes in `data\raw`: Helene for North Carolina, and November 2026 for North Carolina and its neighbors.
 - `count_gauges.py` counts the gauges that reported in the 23 mountain counties.
@@ -28,6 +29,7 @@ Then open http://127.0.0.1:8768 to see the maps. The background map needs the in
 - `export_map.py` blurs the gauges and makes the web map's data file, `docs\data\nc.bin.gz`.
 - `storm_totals.py` adds up each gauge's four-day Helene total. The other scripts use it.
 - `prepare_helene.py` makes the Helene page's data file, `docs\data\helene.json`, and scores the maps.
+- `export_outline.py` saves the state's outline, `docs\data\nc-outline.json`.
 - `check_rain.mjs` checks that the page and Python agree: `node scripts\check_rain.mjs`. Needs Node.js.
 - `serve.py` shows the web map on your own PC only.
 
@@ -41,9 +43,8 @@ Then open http://127.0.0.1:8768 to see the maps. The background map needs the in
 
 - Rain reports: [CoCoRaHS](https://www.cocorahs.org/), the Community Collaborative Rain, Hail and Snow Network, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Official rain gauges: NOAA Global Historical Climatology Network Daily.
-- County lines: U.S. Census Bureau, through us-atlas (ISC). Hills: Mapzen terrain tiles.
+- County lines: U.S. Census Bureau, through us-atlas (ISC). Shaded relief: Mapzen terrain tiles.
 - Homes: U.S. Census Bureau Statistical Grid, address counts for November 2026. It counts addresses, not people.
-- Basemap: OpenStreetMap contributors, through OpenFreeMap and OpenMapTiles.
 - Map library: MapLibre GL JS (BSD-3-Clause). Font: Familjen Grotesk (SIL Open Font License).
 
 See DECISIONS.md for the choices and WORKLOG.md for what was done when.

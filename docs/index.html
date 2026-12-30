@@ -10,29 +10,33 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<nav class="site deep" aria-label="Main">
+  <a href="https://portfolio-site.coughline.workers.dev/">Eric Coughlin</a>
+  <div><a href="index.html" aria-current="page">Who’s measuring?</a><a href="helene.html">Helene’s rain</a><a href="https://portfolio-site.coughline.workers.dev/projects/turn-off-the-volunteers/">About this project</a></div>
+</nav>
 <main>
-  <header class="intro">
-    <nav class="stages" aria-label="Maps"><a href="index.html" aria-current="page">Who’s measuring?</a><a href="helene.html">Helene’s rain</a></nav>
-    <h1>Nobody’s measuring here</h1>
-    <p>CoCoRaHS volunteers read rain gauges in their own yards. This map shows how far North Carolina’s homes are from the nearest one.</p>
-    <p class="headline" role="status"><strong id="share">…</strong>
-      <span>of homes are more than <b id="limit-text">5 miles</b> from a gauge. That’s <span id="homes">…</span> homes.</span></p>
-    <label class="slider"><span>Light up homes farther than <output id="limit-label">5 miles</output></span>
-      <input type="range" id="limit" min="1" max="15" value="5" disabled></label>
-    <div class="ticks"><button type="button" disabled data-miles="2">2 miles</button><button type="button" disabled data-miles="5">5 miles</button><button type="button" disabled data-miles="10">10 miles</button></div>
-    <div class="legend">
-      <span id="legend-limit">5 miles</span><i></i><span>20 or more</span>
-      <span class="near" id="near-text">5 miles or closer</span>
-      <span class="dot">A gauge, moved to hide its address</span>
-    </div>
-  </header>
-
-  <section class="map-area" aria-label="Map">
+  <section class="hero state deep" aria-label="Map">
     <div id="map"></div>
     <p id="message" role="status">Loading the map</p>
+    <div class="say">
+      <div>
+        <h1>Nobody’s measuring here</h1>
+        <p>CoCoRaHS volunteers read rain gauges in their own yards. This map shows how far North Carolina’s homes are from the nearest one.</p>
+      </div>
+      <div>
+        <p class="count" role="status"><strong id="share">…</strong><span>of homes are more than <b id="limit-text">5 miles</b> from a gauge.<br>That’s <span id="homes">…</span> homes.</span></p>
+        <label class="slider"><span>Light up homes farther than</span> <output id="limit-label">5 miles</output>
+          <input type="range" id="limit" min="1" max="15" value="5" disabled></label>
+      </div>
+    </div>
+    <div class="scale">
+      <p class="keys"><span class="dot">Gauge, moved to hide its address</span><span class="empty">No homes</span></p>
+      <ol class="steps" aria-label="Miles to the nearest gauge"><li><i></i>&lt;1</li><li><i></i>1</li><li><i></i>2</li><li><i></i>3</li><li><i></i>5</li><li><i></i>7</li><li><i></i>10</li><li><i></i>15+ mi</li></ol>
+    </div>
   </section>
 
-  <div class="details">
+  <div class="wrap page">
+    <div class="two">
     <section>
       <h2>How far is far?</h2>
       <p>Half of North Carolina’s homes are within <span id="middle">…</span> miles of a gauge.</p>
@@ -50,7 +54,7 @@
 
     <section>
       <h2>Reading the map</h2>
-      <p>Each square is 1 km wide and has at least one home. Squares without homes are left blank. Distances are straight lines from the middle of the square.</p>
+      <p>Each square is 1 km wide and has at least one home. Squares without homes are dark. Distances are straight lines from the middle of the square.</p>
       <p>A gauge counts if it sent at least one daily rain amount in November 2026. That’s <span id="gauge-count">…</span> gauges in North Carolina. Gauges in the four neighboring states count too, since the nearest one may be across the line.</p>
       <p>Home means a home address. Vacant and vacation homes are included.</p>
     </section>
@@ -66,13 +70,14 @@
       <ul class="sources">
         <li>Rain gauges: <a href="https://www.cocorahs.org/">CoCoRaHS</a>, the Community Collaborative Rain, Hail and Snow Network, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I moved the locations and worked out the distances, so this map is my own estimate, not a CoCoRaHS product.</li>
         <li>Homes: <a href="https://www.census.gov/geographies/grids.html">U.S. Census Bureau Statistical Grid</a>, address counts for November 2026.</li>
-        <li>Basemap: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</li>
+        <li>State and county lines: U.S. Census Bureau, through <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Shaded relief: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain tiles</a>.</li>
       </ul>
     </section>
 
-    <footer>Personal learning project. Views are my own.</footer>
+    </div>
   </div>
 </main>
+<footer><div class="wrap"><p><b>Eric Coughlin</b><br>Data, maps and tools for the places we build.</p><p>Personal learning project. Views are my own.</p></div></footer>
 <noscript>This map needs JavaScript.</noscript>
 <script type="module" src="app.js"></script>
 </body>
