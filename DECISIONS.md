@@ -85,5 +85,5 @@ The official gauges get the broad pattern right. What they miss is how extreme i
 - Square positions match the pyproj library's.
 - Distances for 1,500 random squares are within 0.05 miles of pyproj's, which uses the Earth's true shape.
 - The map file holds no exact locations. Every gauge in it sits at the middle of a 2 km square, and its distances match those moved gauges.
-- The page was tested in Chrome at desktop and phone sizes, without the background map, which couldn't be reached from the test machine.
+- The page was tested in Chrome at desktop and phone sizes without the background map, then live at desktop size with it.
 - The page's rain sums match the Python ones, and hiding a gauge gives the same answer as leaving it out (`check_rain.mjs`).

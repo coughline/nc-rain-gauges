@@ -23,4 +23,6 @@
 - Eric said to publish. Checked the files for exact locations and private details first, and took two volunteers' station numbers out of the notes and scripts. The doubtful zero is now caught by a rule instead. The Helene data file came out exactly the same.
 - Wrote the portfolio page and its picture.
 
-Next: put the folder on GitHub, turn on GitHub Pages, then merge the portfolio page.
+- Eric put the folder on GitHub, turned on GitHub Pages and merged the portfolio page. Everything is live.
+- Checked the live maps with the real background map: roads, town names and state lines show, and the numbers match.
+- Found one problem on the live Helene map: the official gauges were brown squares, not white. The background map has its own icon called "square", and it replaced ours. Renamed ours to fix it.

@@ -91,9 +91,9 @@ async function start() {
     const edge = i % 12 === 0 || i % 12 === 11 || i < 12 || i > 131;
     square.set(edge ? [10, 42, 51, 255] : [255, 255, 255, 255], i * 4);
   }
-  map.addImage("square", { width: 12, height: 12, data: square }, { pixelRatio: 1.5 });
+  map.addImage("official-gauge", { width: 12, height: 12, data: square }, { pixelRatio: 1.5 });
   map.addSource("official", { type: "geojson", data: points(official) });
-  map.addLayer({ id: "official", type: "symbol", source: "official", layout: { "icon-image": "square", "icon-allow-overlap": true, "icon-size": near(0.9, 1.7) } });
+  map.addLayer({ id: "official", type: "symbol", source: "official", layout: { "icon-image": "official-gauge", "icon-allow-overlap": true, "icon-size": near(0.9, 1.7) } });
   dots("off", volunteers, { "circle-radius": near(3.5, 9), "circle-color": "#0a2a33", "circle-opacity": 0.55, "circle-stroke-color": "#ffc469", "circle-stroke-width": 1.8 });
   dots("on", [], { "circle-radius": near(4, 9), "circle-color": "#ffc469", "circle-stroke-color": "#0a2a33", "circle-stroke-width": 1 });
 
