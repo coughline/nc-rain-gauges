@@ -1,4 +1,4 @@
-# Turn off the volunteers
+# Turn off the rain gauge volunteers
 
 What would we miss in a big storm without volunteer rain gauges?
 
@@ -7,7 +7,7 @@ What would we miss in a big storm without volunteer rain gauges?
 A map project about Hurricane Helene in western North Carolina, September 2024.
 
 1. **Nobody's measuring here.** How far North Carolina homes are from the nearest CoCoRaHS gauge.
-2. **Turn off the volunteers.** Start with the official gauges and pick 20 volunteer gauges to switch on. Then the full network appears and shows what they missed.
+2. **Turn off the rain gauge volunteers.** Start with the official gauges and pick 20 volunteer gauges to switch on. Then the full network appears and shows what they missed.
 
 ## Run it
 
